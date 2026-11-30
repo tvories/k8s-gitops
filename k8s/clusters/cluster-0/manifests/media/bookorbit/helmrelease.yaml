@@ -147,7 +147,7 @@ spec:
           read-aloud-worker:
             image:
               repository: ghcr.io/bookorbit/bookorbit-read-aloud-worker
-              tag: 3.10.0@sha256:d916b501e6acde23284f310615a6a4f84549b8f245924f2fea421e36ace49ed0
+              tag: 3.11.0@sha256:a1f33a2352f739fd38827bc25e0bfd9e48d4667a7a0ed6c35d62e9f7bdf311c0
             env:
               TZ: "${TIMEZONE}"
               # only the app, in this pod, talks to it
