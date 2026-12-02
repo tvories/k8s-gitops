@@ -16,6 +16,9 @@ backend.conf
 *.pkrvars.hcl
 
 *talosconfig*
+# Talos boot media from `just talos download-image`
+*.iso
+*.raw.zst
 
 *.log
 *sa.json

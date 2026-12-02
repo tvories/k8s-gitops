@@ -3,8 +3,9 @@
 # file for the reasoning behind the eno1, route-metric and VLAN settings.
 machine:
   install:
+    # The 2.5" SATA bay. No trailing slash; see m720q-2.
     diskSelector:
-      busPath: /pci0000:00/0000:00:17.0/ata1/host0/target0:0:0/0:0:0:0/
+      busPath: /pci0000:00/0000:00:17.0/ata1/host0/target0:0:0/0:0:0:0
   network:
     # NOTE: the live node (pre-migration) lacked this eno1 entry even though
     # talconfig declared it, so the first apply sets eno1 MTU 9000 here.
