@@ -22,7 +22,7 @@ spec:
 
           containers:
             - name: postgres-backup
-              image: docker.io/prodrigestivill/postgres-backup-local:18@sha256:f70742ebe42b2277689b028d1fd15aa80f77cffa01da163cc9f85a6ff1866e7f
+              image: docker.io/prodrigestivill/postgres-backup-local:19@sha256:c140bd9b060456e865e432e482707f74d9df2ef660465538640bc3a7a00f0cb3
               imagePullPolicy: IfNotPresent
               command:
                 - "/backup.sh"
