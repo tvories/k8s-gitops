@@ -40,7 +40,7 @@ spec:
               # this mirror serves a byte-identical image -- verified same
               # digest as registry-1.docker.io -- without the Hub rate limit.
               repository: mirror.gcr.io/library/haproxy
-              tag: 3.4.9-alpine@sha256:ffa84b4c5b27c1d120340a90d2c1f4aa67c0fe4751903863d7253ef6249d4947
+              tag: 3.5.0-alpine@sha256:41a4f3b35868f48abfb9627e7a4d488da2b81874a3c9d2e53b0d3493a09e31a1
             args:
               - -f
               - /usr/local/etc/haproxy/haproxy.cfg
