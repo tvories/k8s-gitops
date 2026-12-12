@@ -7,4 +7,5 @@ resources:
   - ./pvc.yaml
   - ./externalsecret.yaml
   - ./helmrelease.yaml
+  - ./redirect-ingress.yaml
   - ./volsync.yaml

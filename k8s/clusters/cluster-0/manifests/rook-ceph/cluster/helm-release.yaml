@@ -36,6 +36,13 @@ spec:
     monitoring:
       enabled: true
       createPrometheusRules: true
+      prometheusRuleOverrides:
+        # Matches every node-exporter target, not just Ceph hosts, and its 48h
+        # predict_linear turns one large write (e.g. a nas3 restic run onto
+        # deskmonster's /mnt/f) into a "full in 5 days" warning. The
+        # kube-prometheus-stack NodeFilesystem* rules cover disk space.
+        CephNodeDiskspaceWarning:
+          disabled: true
 
     resources:
       requests:

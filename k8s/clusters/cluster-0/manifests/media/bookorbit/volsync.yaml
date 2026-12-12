@@ -35,7 +35,8 @@ spec:
     copyMethod: Snapshot
     pruneIntervalDays: 14
     repository: bookorbit-restic-secret
-    cacheCapacity: 2Gi
+    # The PVC holds ~3 GiB and restic stages new packs in /cache; 2Gi hit ENOSPC.
+    cacheCapacity: 8Gi
     volumeSnapshotClassName: csi-rbdplugin-snapclass
     storageClassName: ceph-block
     moverSecurityContext:
