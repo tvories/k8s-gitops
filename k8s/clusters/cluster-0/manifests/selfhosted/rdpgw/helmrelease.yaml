@@ -31,7 +31,7 @@ spec:
               # Upstream publishes only to Docker Hub, built from
               # dev/docker/Dockerfile in the rdpgw repo.
               repository: docker.io/bolkedebruin/rdpgw
-              tag: v3.0.0
+              tag: v3.1.0
             # Bypass the image's /run.sh entrypoint. Since v3.0.0 it runs as
             # 1001 without su (v2.2.0's "su rdpgw" died under this
             # securityContext), but it would still do nothing useful here:
