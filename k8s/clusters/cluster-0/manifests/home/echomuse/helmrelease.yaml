@@ -96,7 +96,7 @@ spec:
           app:
             image:
               repository: ghcr.io/wilbowes/echomuse-controller
-              tag: 2.27.2
+              tag: 2.28.0
             env:
               TZ: "${TIMEZONE}"
               # Network — bind everywhere, advertise the LoadBalancer address.
