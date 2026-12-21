@@ -93,7 +93,7 @@ spec:
           app:
             image:
               repository: ghcr.io/grimmory-tools/grimmory
-              tag: v3.5.1@sha256:678d8e8af92f3587d4cfae28ffbe44854105ea56fed6b9590fc56b454f512585
+              tag: v3.7.0@sha256:aab055e8fe7ab34d5821b7ab3ad7b2b118f9aa8dfdd7e74764f9ea3aa35cc241
             # The image's entrypoint creates a user and su-execs to it, which
             # needs root; run its CMD directly as 568 instead.
             command:
