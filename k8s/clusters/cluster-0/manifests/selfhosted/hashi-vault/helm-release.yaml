@@ -21,11 +21,11 @@ spec:
     injector:
       agentImage:
         repository: "hashicorp/vault"
-        tag: "2.2.2"
+        tag: "2.2.3"
     server:
       image:
         repository: "hashicorp/vault"
-        tag: "2.2.2"
+        tag: "2.2.3"
       statefulSet:
         securityContext:
           container:
