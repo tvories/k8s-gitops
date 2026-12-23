@@ -31,7 +31,7 @@ spec:
           app:
             image:
               repository: mbentley/omada-controller
-              tag: 6.3.0.112
+              tag: 6.4.0.53
 
             env:
               TZ: "${TIMEZONE}"
