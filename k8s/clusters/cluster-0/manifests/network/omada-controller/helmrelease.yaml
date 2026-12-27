@@ -41,6 +41,8 @@ spec:
               PORTAL_HTTPS_PORT: "8843"
               SHOW_SERVER_LOGS: "true"
               SHOW_MONGODB_LOGS: "true"
+            # /login returns 404 from 6.4 on, so use /api/info (works on 6.2+;
+            # upstream's own healthcheck uses it too).
             probes:
               liveness:
                 enabled: false
@@ -49,7 +51,7 @@ spec:
                 custom: true
                 spec:
                   httpGet:
-                    path: /login
+                    path: /api/info
                     port: 8043
                     scheme: HTTPS
                   initialDelaySeconds: 0
@@ -61,7 +63,7 @@ spec:
                 custom: true
                 spec:
                   httpGet:
-                    path: /login
+                    path: /api/info
                     port: 8043
                     scheme: HTTPS
                   initialDelaySeconds: 0
