@@ -13,15 +13,15 @@ spec:
   install:
     remediation:
       retries: 3
+  # Omada migrates its MongoDB on the first start of a new version, and the
+  # image refuses to start an older version on migrated data. A rollback can't
+  # recover anything and just crash-loops the pod (6.4.0.53 -> 6.3.0.112 on
+  # 2026-12-23, after the 5m default timeout). So: a long timeout and no
+  # rollback; a failed upgrade stays failed and alerts. Recover from VolSync.
   upgrade:
+    timeout: 15m
     remediation:
-      retries: 3
-      remediateLastFailure: true
-    cleanupOnFail: true
-  rollback:
-    timeout: 10m
-    recreate: true
-    cleanupOnFail: true
+      retries: 0
   values:
     controllers:
       omada-controller:
