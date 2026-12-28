@@ -29,7 +29,7 @@ spec:
           app:
             image:
               repository: clusterzx/paperless-ai
-              tag: 4.13.0@sha256:39290a6e3c9104bbafa3b2b06f42fa2d112529cf137532a30c16d09966893819
+              tag: 4.13.1@sha256:6f8af41aa7dfd05ada62101ea409d7ebaa222b058e8a51f5eeaa79aa0eb6b293
             # env:
             #   PAPERLESS_API_URL: https://paperless.${SECRET_DOMAIN}/api
             #   AI_PROVIDER: ollama
