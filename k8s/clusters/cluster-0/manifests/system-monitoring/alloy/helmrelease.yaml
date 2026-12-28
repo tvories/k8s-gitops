@@ -1,0 +1,188 @@
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: alloy
+  namespace: system-monitoring
+spec:
+  interval: 30m
+  chart:
+    spec:
+      chart: alloy
+      version: 1.17.0
+      sourceRef:
+        kind: HelmRepository
+        name: grafana-charts
+        namespace: flux-system
+  install:
+    remediation:
+      retries: 3
+  upgrade:
+    cleanupOnFail: true
+    remediation:
+      strategy: rollback
+      retries: 3
+  values:
+    # Only the PodLogs CRD lives here, and nothing uses it.
+    crds:
+      create: false
+
+    controller:
+      # DaemonSet reading /var/log/pods on each node (hostPath, runs as root;
+      # the namespace is PSA "privileged" for exactly this kind of pod).
+      type: daemonset
+      tolerations:
+        - key: node-role.kubernetes.io/control-plane
+          operator: Exists
+          effect: NoSchedule
+      # Stakater Reloader restarts the pods on config change, so the chart's
+      # config-reloader sidecar (below) isn't needed.
+      podAnnotations:
+        configmap.reloader.stakater.com/reload: alloy
+      # Read positions live on the host so a pod replacement resumes where the
+      # old pod stopped, not at the start of every file.
+      volumes:
+        extra:
+          - name: data
+            hostPath:
+              path: /var/lib/alloy
+              type: DirectoryOrCreate
+
+    configReloader:
+      enabled: false
+
+    alloy:
+      enableReporting: false
+      storagePath: /var/lib/alloy
+      mounts:
+        varlog: true
+        extra:
+          - name: data
+            mountPath: /var/lib/alloy
+      resources:
+        requests:
+          cpu: 20m
+          memory: 96Mi
+        limits:
+          memory: 256Mi
+
+      configMap:
+        # The chart runs this through Helm's `tpl`; it contains no `{{`, so
+        # nothing needs escaping.
+        content: |-
+          // Pods on this node only. The chart sets HOSTNAME to spec.nodeName.
+          discovery.kubernetes "pods" {
+            role = "pod"
+            selectors {
+              role  = "pod"
+              field = "spec.nodeName=" + sys.env("HOSTNAME")
+            }
+          }
+
+          // Same label set Vector wrote, so existing queries and the Loki
+          // ruler alerts on homebox keep working. `pod` is added here but
+          // moved to structured metadata below: as a label, every pod restart
+          // would start a new stream.
+          discovery.relabel "pods" {
+            targets = discovery.kubernetes.pods.targets
+
+            rule {
+              target_label = "job"
+              replacement  = "kubernetes"
+            }
+            rule {
+              source_labels = ["__meta_kubernetes_namespace"]
+              target_label  = "namespace"
+            }
+            rule {
+              source_labels = ["__meta_kubernetes_pod_name"]
+              target_label  = "pod"
+            }
+            rule {
+              source_labels = ["__meta_kubernetes_pod_container_name"]
+              target_label  = "container"
+            }
+            rule {
+              source_labels = ["__meta_kubernetes_pod_node_name"]
+              target_label  = "node"
+            }
+
+            // app: first non-empty of app.kubernetes.io/name, app, k8s-app,
+            // container name. Lowest priority first; `(.+)` leaves the label
+            // alone when the source is empty.
+            rule {
+              source_labels = ["__meta_kubernetes_pod_container_name"]
+              regex         = "(.+)"
+              target_label  = "app"
+            }
+            rule {
+              source_labels = ["__meta_kubernetes_pod_label_k8s_app"]
+              regex         = "(.+)"
+              target_label  = "app"
+            }
+            rule {
+              source_labels = ["__meta_kubernetes_pod_label_app"]
+              regex         = "(.+)"
+              target_label  = "app"
+            }
+            rule {
+              source_labels = ["__meta_kubernetes_pod_label_app_kubernetes_io_name"]
+              regex         = "(.+)"
+              target_label  = "app"
+            }
+
+            // /var/log/pods/<ns>_<pod>_<uid>/<container>/0.log. `*.log` skips
+            // rotated files (0.log.<date>, .gz).
+            rule {
+              source_labels = ["__meta_kubernetes_pod_uid", "__meta_kubernetes_pod_container_name"]
+              separator     = "/"
+              target_label  = "__path__"
+              replacement   = "/var/log/pods/*$1/*.log"
+            }
+          }
+
+          local.file_match "pods" {
+            path_targets = discovery.relabel.pods.output
+          }
+
+          // Files without a saved position are read from the start, so a pod
+          // that starts and exits between discovery runs still has its
+          // output shipped. The age drop below throws away the replay on a
+          // first start.
+          loki.source.file "pods" {
+            targets    = local.file_match.pods.targets
+            forward_to = [loki.process.pods.receiver]
+          }
+
+          loki.process "pods" {
+            // Unwraps the CRI line, sets the timestamp and a `stream` label.
+            stage.cri {}
+
+            // Loki would reject a replay as "too far behind" anyway.
+            stage.drop {
+              older_than          = "15m"
+              drop_counter_reason = "too_old"
+            }
+
+            // Moves both from labels to structured metadata. Query with
+            // `{app="x"} | pod="..."`, no `| json` needed.
+            stage.structured_metadata {
+              values = {
+                pod    = "",
+                stream = "",
+              }
+            }
+
+            forward_to = [loki.write.homebox.receiver]
+          }
+
+          // Loki runs on homebox (nix-config), off-cluster so Talos logs
+          // survive cluster outages. Pod logs go there too to keep one store.
+          loki.write "homebox" {
+            endpoint {
+              // Default max_backoff_retries (10) gives up on a batch Loki keeps
+              // rejecting instead of blocking the pipeline behind it, unlike
+              // Vector's retry-forever default.
+              url = "http://192.168.1.43:3100/loki/api/v1/push"
+            }
+          }
