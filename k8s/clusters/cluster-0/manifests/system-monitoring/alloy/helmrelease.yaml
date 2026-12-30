@@ -139,6 +139,18 @@ spec:
               target_label  = "__path__"
               replacement   = "/var/log/pods/*$1/*.log"
             }
+
+            // Static pods (kube-apiserver, controller-manager, scheduler): the
+            // kubelet names their log folder after the config hash, not the
+            // API server's pod UID. Only they have this annotation, so the
+            // regex leaves __path__ alone for every other pod.
+            rule {
+              source_labels = ["__meta_kubernetes_pod_annotation_kubernetes_io_config_hash", "__meta_kubernetes_pod_container_name"]
+              separator     = "/"
+              regex         = "([^/]+/.+)"
+              target_label  = "__path__"
+              replacement   = "/var/log/pods/*$1/*.log"
+            }
           }
 
           local.file_match "pods" {
