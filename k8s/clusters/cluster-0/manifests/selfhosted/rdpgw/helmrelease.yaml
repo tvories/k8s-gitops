@@ -124,6 +124,14 @@ spec:
           nginx.ingress.kubernetes.io/proxy-buffering: "off"
           nginx.ingress.kubernetes.io/proxy-request-buffering: "off"
           nginx.ingress.kubernetes.io/proxy-body-size: "0"
+          # Add a line to each downloaded .rdp file that makes the Windows App on
+          # macOS ask for the desktop's password. Without it the app sends a
+          # blank one, which KRdp rejects. rdpgw only writes settings it knows
+          # and drops this one from defaults.rdp; remove this once it is
+          # supported there.
+          nginx.ingress.kubernetes.io/configuration-snippet: |
+            sub_filter_types application/x-rdp;
+            sub_filter "gatewaycredentialssource:i:" "prompt for credentials on client:i:1\r\ngatewaycredentialssource:i:";
         hosts:
           - host: &host "rdpgw.${SECRET_DOMAIN}"
             paths:
