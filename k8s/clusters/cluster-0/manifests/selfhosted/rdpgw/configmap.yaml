@@ -89,11 +89,11 @@ data:
       # username, so leave this off.
       EnableUserToken: false
   # Template applied to all downloaded .rdp files.
-  # KRdp on NixOS does not support Network Level Authentication (CredSSP) or
-  # gateway SSO. Disabling them here ensures clients negotiate TLS directly and
-  # prompt for the desktop's local password instead of failing after the
-  # certificate handshake.
+  # CredSSP stays on so that clients ask for the desktop's password before
+  # connecting. KRdp has no login screen of its own: with it off, the Windows
+  # App sent a blank password and KRdp closed the session. KRdp does not
+  # support Network Level Authentication, but it negotiates down to plain TLS.
   defaults.rdp: |
     promptcredentialonce:i:0
-    enablecredsspsupport:i:0
+    enablecredsspsupport:i:1
     authentication level:i:0
