@@ -36,7 +36,7 @@ spec:
           app:
             image:
               repository: ghcr.io/calibrain/shelfmark
-              tag: v1.7.2@sha256:c7d2e085e1828334653bee22fbcb2a8728bb2e2503a5c7d72601966c79510629
+              tag: v1.9.2@sha256:c6f900b9170754a5c50abca3ef33c0ba5cf08378640ac7daa6e9bc66719b3f91
             # Run gunicorn directly, skipping entrypoint.sh (root-startup
             # PUID/PGID handling and log-file tee); same as bjw-s' deployment.
             command:
