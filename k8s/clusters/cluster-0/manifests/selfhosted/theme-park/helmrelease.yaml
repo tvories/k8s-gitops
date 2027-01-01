@@ -31,7 +31,7 @@ spec:
           app:
             image:
               repository: ghcr.io/home-operations/theme-park
-              tag: 1.24.1@sha256:2f068ff6de773fd97ea42163cc0493323be3bf60e4640730eb096a9b1a2460b6
+              tag: 1.25.1@sha256:c375813693766d6812bc8a6abb862f6bf7d5884e6fad7c5d0498221eb9a23061
             resources:
               requests:
                 cpu: 15m
