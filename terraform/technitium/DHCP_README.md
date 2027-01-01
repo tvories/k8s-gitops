@@ -107,7 +107,6 @@ The Terraform provider supports these DHCP options through scope attributes:
 ### DNS Records
 
 Currently managing A records in the `t-vo.us` zone:
-- `grafana.cluster-0.t-vo.us` → 192.168.83.181
 - `authentik.cluster-0.t-vo.us` → 192.168.83.181
 - `search.t-vo.us` → 192.168.83.180 (Searxng)
 - `tautulli.t-vo.us` → 192.168.83.180

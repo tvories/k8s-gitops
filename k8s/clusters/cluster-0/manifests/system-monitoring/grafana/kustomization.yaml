@@ -8,6 +8,7 @@ resources:
   - ./externalsecret.yaml
   - ./ocirepository.yaml
   - ./helmrelease.yaml
+  - ./httproute.yaml
   - ./volsync.yaml
 configMapGenerator:
   - name: network-health-dashboard

@@ -1,12 +1,3 @@
-resource "technitium_record" "grafana" {
-  zone     = technitium_zone.t_vo_us.name
-  name     = "grafana.cluster-0.${technitium_zone.t_vo_us.name}"
-  type     = "A"
-  ttl      = 300 # darkhonor never sends 0 (server falls back to 3600)
-  value    = "192.168.83.181"
-  comments = "Grafana"
-}
-
 resource "technitium_record" "authentik" {
   zone     = technitium_zone.t_vo_us.name
   name     = "authentik.cluster-0.${technitium_zone.t_vo_us.name}"

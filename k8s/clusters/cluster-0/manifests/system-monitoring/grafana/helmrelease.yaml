@@ -387,18 +387,6 @@ spec:
     serviceMonitor:
       enabled: true
 
-    ingress:
-      enabled: true
-      annotations:
-        cert-manager.io/cluster-issuer: letsencrypt-production
-      ingressClassName: nginx-external
-      hosts:
-        - "grafana.${CLUSTER_NAME}.${SECRET_DOMAIN}"
-      tls:
-        - secretName: grafana-${CLUSTER_NAME}-tls
-          hosts:
-            - "grafana.${CLUSTER_NAME}.${SECRET_DOMAIN}"
-
     persistence:
       enabled: true
       existingClaim: grafana-config
