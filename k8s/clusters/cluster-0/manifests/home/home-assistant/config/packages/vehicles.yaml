@@ -1,0 +1,93 @@
+# Vehicle maintenance alerts from LubeLogger (manifests/selfhosted/lubelog).
+#
+# MANAGED IN GIT: k8s-gitops/k8s/clusters/cluster-0/manifests/home/home-assistant/config/
+# Mounted read-only into /config/packages/vehicles.yaml from the
+# home-assistant-config ConfigMap. Edit it in the repo, not in the pod; a push
+# rolls the pod via Reloader (subPath mounts never update in place).
+#
+# LubeLogger owns the reminders. This only reads them, every Saturday at 09:00,
+# and sends one notification per vehicle listing what is due or coming up. It
+# repeats weekly until the work is logged and the reminder is moved on there.
+# Mileage comes from LubeLogger's fuel and service records.
+#
+# The API key is the 1Password item "Lubelog Selfhosted", field claude_api_key
+# -> ExternalSecret -> env var. The "missing" default keeps HA booting if the
+# secret has not synced yet; the automation then reports that the read failed.
+
+rest_command:
+  lubelogger_reminders:
+    # HA runs with hostNetwork but does resolve cluster DNS.
+    url: http://lubelog.selfhosted.svc.cluster.local:8080/api/vehicle/reminders/all
+    method: GET
+    headers:
+      x-api-key: !env_var LUBELOG_API_KEY missing
+      # numbers and ISO dates instead of localized strings
+      culture-invariant: "true"
+    timeout: 20
+
+automation:
+  - id: vehicles_maintenance_digest
+    alias: "Vehicles: maintenance due"
+    description: Weekly list of due and upcoming service per vehicle. Managed in git, see packages/vehicles.yaml.
+    mode: single
+    triggers:
+      - trigger: time
+        at: "09:00:00"
+        weekday: sat
+    variables:
+      phone: notify.mobile_app_taylor_fold
+      # LubeLogger vehicle ids
+      vehicles: { "1": Honda CR-V, "34": Jeep Gladiator }
+      soon_miles: 500
+      soon_days: 30
+    actions:
+      - action: rest_command.lubelogger_reminders
+        response_variable: lube
+        continue_on_error: true
+      - variables:
+          # A sign-in page or error body is not a list of reminders.
+          ok: >-
+            {{ lube is defined and lube.status == 200
+               and lube.content is list }}
+      - if: "{{ not ok }}"
+        then:
+          - action: "{{ phone }}"
+            data:
+              title: Vehicle maintenance
+              message: Could not read reminders from LubeLogger this week.
+              data: { tag: vehicle-maintenance-error }
+          - stop: LubeLogger could not be read
+      - repeat:
+          for_each: "{{ lube.content | map(attribute='vehicleId') | unique | list }}"
+          sequence:
+            - variables:
+                # userMetric is what the reminder tracks (Date, Odometer, Both);
+                # the unused half of a reminder holds a meaningless value.
+                lines: >-
+                  {%- set ns = namespace(overdue=[], soon=[]) -%}
+                  {%- for r in lube.content if r.vehicleId == repeat.item -%}
+                  {%- set ds = [r.dueDays | int] if r.userMetric in ['Date', 'Both'] else [] -%}
+                  {%- set ms = [r.dueDistance | int] if r.userMetric in ['Odometer', 'Both'] else [] -%}
+                  {%- if ds | select('lt', 0) | list or ms | select('lt', 0) | list -%}
+                  {%- set ns.overdue = ns.overdue + [r.description ~ ' (overdue)'] -%}
+                  {%- elif ms | select('le', soon_miles) | list -%}
+                  {%- set ns.soon = ns.soon + [r.description ~ ' (in ' ~ ms[0] ~ ' mi)'] -%}
+                  {%- elif ds | select('le', soon_days) | list -%}
+                  {%- set ns.soon = ns.soon + [r.description ~ ' (in ' ~ ds[0] ~ ' days)'] -%}
+                  {%- endif -%}
+                  {%- endfor -%}
+                  {{ ns.overdue + ns.soon }}
+            - if: "{{ lines | count > 0 }}"
+              then:
+                - action: "{{ phone }}"
+                  data:
+                    title: "{{ vehicles.get(repeat.item | string, 'Vehicle ' ~ repeat.item) }} maintenance"
+                    message: "{{ lines | join('\n') }}"
+                    data:
+                      tag: "vehicle-maintenance-{{ repeat.item }}"
+                      channel: Vehicle maintenance
+                      ttl: 0
+                      priority: high
+                      sticky: true
+                      clickAction: "https://lubelog.t-vo.us/Vehicle/Index?vehicleId={{ repeat.item }}"
+                  continue_on_error: true

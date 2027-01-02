@@ -323,6 +323,9 @@ spec:
               - path: /config/packages/printers.yaml
                 subPath: printers-package.yaml
                 readOnly: true
+              - path: /config/packages/vehicles.yaml
+                subPath: vehicles-package.yaml
+                readOnly: true
               - path: /config/dashboards/printers.yaml
                 subPath: printers-dashboard.yaml
                 readOnly: true

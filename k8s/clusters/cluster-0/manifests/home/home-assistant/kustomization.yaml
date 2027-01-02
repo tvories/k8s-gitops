@@ -15,6 +15,7 @@ configMapGenerator:
   - name: home-assistant-config
     files:
       - printers-package.yaml=./config/packages/printers.yaml
+      - vehicles-package.yaml=./config/packages/vehicles.yaml
       - printers-dashboard.yaml=./config/dashboards/printers.yaml
 generatorOptions:
   disableNameSuffixHash: true
