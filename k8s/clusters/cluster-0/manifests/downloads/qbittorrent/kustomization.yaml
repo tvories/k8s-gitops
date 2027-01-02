@@ -14,6 +14,9 @@ configMapGenerator:
   - name: qbittorrent-coredns
     files:
       - ./config/Corefile
+  - name: qbittorrent-mam
+    files:
+      - ./config/mam-refresh.sh
 generatorOptions:
   annotations:
     kustomize.toolkit.fluxcd.io/substitute: disabled

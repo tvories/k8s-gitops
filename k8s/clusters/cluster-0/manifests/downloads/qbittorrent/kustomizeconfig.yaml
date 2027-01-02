@@ -5,3 +5,5 @@ nameReference:
     fieldSpecs:
       - path: spec/values/persistence/coredns/name
         kind: HelmRelease
+      - path: spec/values/persistence/mam-script/name
+        kind: HelmRelease

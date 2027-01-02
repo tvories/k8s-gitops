@@ -98,7 +98,7 @@ spec:
                 squat.ai/tun: "1"
         containers:
           app:
-            image:
+            image: &image
               repository: ghcr.io/home-operations/qbittorrent
               tag: 5.3.1@sha256:fcdbc4ac4a66d8c205ac67e4fe1b578158aaee0a50369c3d04918977f4f359c4
             env:
@@ -131,6 +131,42 @@ spec:
               runAsUser: 568
               runAsGroup: 568
               # runAsNonRoot: true
+
+          # Weekly MyAnonamouse IP registration. Lives in this pod, not a
+          # CronJob, because MAM records the IP the request comes from and that
+          # has to be the VPN's.
+          mam:
+            image: *image
+            command:
+              - /bin/sh
+              - /scripts/mam-refresh.sh
+            env:
+              TZ: "${TIMEZONE}"
+              MAM_SESSION_STRING:
+                valueFrom:
+                  secretKeyRef:
+                    name: qbittorrent-config
+                    key: MAM_SESSION_STRING
+            probes:
+              liveness:
+                enabled: false
+              readiness:
+                enabled: false
+              startup:
+                enabled: false
+            resources:
+              requests:
+                cpu: 5m
+                memory: 16Mi
+              limits:
+                memory: 64Mi
+            securityContext:
+              runAsUser: 568
+              runAsGroup: 568
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                  - ALL
 
           # port-forward:
           #   image:
@@ -205,19 +241,17 @@ spec:
               - path: /etc/coredns/Corefile
                 subPath: Corefile
                 readOnly: true
+      mam-script:
+        type: configMap
+        name: qbittorrent-mam
+        advancedMounts:
+          qbittorrent:
+            mam:
+              - path: /scripts/mam-refresh.sh
+                subPath: mam-refresh.sh
+                readOnly: true
       # tun:
       #   enabled: true
       #   type: hostPath
       #   hostPath: /dev/net/tun
       #   hostPathType: CharDevice
-
-    # lifecyle:
-    #   postStart:
-    #     exec:
-    #       command:
-    #         [
-    #           "curl",
-    #           "-c /config/qBittorrent/mam.cookie",
-    #           "-b 'mam_id=${MAM_ID}'",
-    #           "{$MAM_URL}",
-    #         ]
